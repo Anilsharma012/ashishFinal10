@@ -315,6 +315,27 @@ export default function AdminLayout({
     );
   };
 
+  const getBadgeForItem = (itemId: string): string | undefined => {
+    switch (itemId) {
+      case "pending-approval":
+        return counts.pendingCount > 0 ? String(counts.pendingCount) : undefined;
+      case "manual-payment-approval":
+        return counts.bankTransfersPending > 0
+          ? String(counts.bankTransfersPending)
+          : undefined;
+      case "seller-verification":
+        return counts.resubmittedCount > 0
+          ? String(counts.resubmittedCount)
+          : undefined;
+      case "user-reports":
+        return counts.reportsPending > 0
+          ? String(counts.reportsPending)
+          : undefined;
+      default:
+        return undefined;
+    }
+  };
+
   const handleLogout = () => {
     logout();
     window.location.href = "/";
