@@ -30,7 +30,7 @@ export function useAdminNotifications() {
     }
 
     try {
-      const response = await fetch("/api/admin/notification-counts", {
+      const response = await fetch("/api/admin/notifications/counts", {
         headers: {
           Authorization: `Bearer ${token}`,
         },
