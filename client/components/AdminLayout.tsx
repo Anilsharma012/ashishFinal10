@@ -355,6 +355,9 @@ export default function AdminLayout({
           ? "/admin/locations/countries"
           : undefined;
 
+    const dynamicBadge = getBadgeForItem(item.id);
+    const badge = dynamicBadge || item.badge;
+
     return (
       <div key={item.id}>
         {isRouteLink ? (
