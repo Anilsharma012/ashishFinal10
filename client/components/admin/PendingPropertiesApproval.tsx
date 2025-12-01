@@ -62,15 +62,38 @@ const PendingPropertiesApproval = () => {
       const token = localStorage.getItem("token");
       if (!token) {
         setError("Authentication required");
+        setLoading(false);
         return;
       }
-      const response = await api.get("admin/properties/pending", token);
-      if (response.data.success) {
-        setProperties(response.data.data);
+
+      const { createApiUrl } = await import("../../lib/api");
+      const url = createApiUrl("admin/properties/pending");
+      console.log("📥 Fetching pending properties from:", url);
+
+      const response = await fetch(url, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) {
+        console.error("❌ Response status:", response.status);
+        const errorData = await response.text();
+        throw new Error(`HTTP ${response.status}: ${errorData}`);
       }
-    } catch (error) {
-      console.error("Error fetching pending properties:", error);
-      setError("Failed to fetch pending properties");
+
+      const data = await response.json();
+      console.log("✅ Pending properties response:", data);
+
+      if (data.success) {
+        setProperties(data.data || []);
+        setError("");
+      } else {
+        setError(data.error || "Failed to fetch pending properties");
+      }
+    } catch (error: any) {
+      console.error("❌ Error fetching pending properties:", error);
+      setError(error.message || "Failed to fetch pending properties");
     } finally {
       setLoading(false);
     }
