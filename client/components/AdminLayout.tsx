@@ -331,6 +331,24 @@ export default function AdminLayout({
         return counts.reportsPending > 0
           ? String(counts.reportsPending)
           : undefined;
+      // Parent sections - show total of children notifications
+      case "advertisements":
+        const adCount =
+          (counts.pendingCount > 0 ? counts.pendingCount : 0) +
+          (counts.resubmittedCount > 0 ? counts.resubmittedCount : 0);
+        return adCount > 0 ? String(adCount) : undefined;
+      case "payments":
+        return counts.bankTransfersPending > 0
+          ? String(counts.bankTransfersPending)
+          : undefined;
+      case "reports":
+        return counts.reportsPending > 0
+          ? String(counts.reportsPending)
+          : undefined;
+      case "sellers":
+        return counts.resubmittedCount > 0
+          ? String(counts.resubmittedCount)
+          : undefined;
       default:
         return undefined;
     }
