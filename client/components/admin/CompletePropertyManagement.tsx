@@ -126,21 +126,24 @@ function CompletePropertyManagement() {
       state: "Haryana",
       address: "",
       area: "",
+      landmark: "",
     },
     contactInfo: {
       name: "",
       phone: "",
+      alternativePhone: "",
       whatsappNumber: "",
       email: "",
     },
     amenities: [] as string[],
     specifications: {
-      bedrooms: 1,
-      bathrooms: 1,
+      bedrooms: "",
+      bathrooms: "",
       area: "",
       floor: "",
       totalFloors: "",
-      parking: false,
+      facing: "",
+      parking: "",
       furnished: "unfurnished" as
         | "furnished"
         | "semi-furnished"
