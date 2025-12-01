@@ -289,6 +289,7 @@ export default function AdminLayout({
   onSectionChange,
 }: AdminLayoutProps) {
   const { user, logout } = useAuth();
+  const { counts } = useAdminNotifications();
 
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [expandedSections, setExpandedSections] = useState<string[]>([
