@@ -387,9 +387,9 @@ export default function AdminLayout({
             </div>
             {!sidebarCollapsed && (
               <div className="flex items-center space-x-2">
-                {item.badge && (
+                {badge && (
                   <Badge variant="destructive" className="h-5 px-1.5 text-xs">
-                    {item.badge}
+                    {badge}
                   </Badge>
                 )}
                 {hasChildren && (
@@ -437,9 +437,9 @@ export default function AdminLayout({
             </div>
             {!sidebarCollapsed && (
               <div className="flex items-center space-x-2">
-                {item.badge && (
+                {badge && (
                   <Badge variant="destructive" className="h-5 px-1.5 text-xs">
-                    {item.badge}
+                    {badge}
                   </Badge>
                 )}
                 {hasChildren && (
