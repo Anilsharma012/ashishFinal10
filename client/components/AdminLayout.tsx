@@ -459,7 +459,10 @@ export default function AdminLayout({
             {!sidebarCollapsed && (
               <div className="flex items-center space-x-2">
                 {badge && (
-                  <Badge variant="destructive" className="h-5 px-1.5 text-xs">
+                  <Badge
+                    variant="destructive"
+                    className="h-5 px-1.5 text-xs notification-badge-pulse"
+                  >
                     {badge}
                   </Badge>
                 )}
