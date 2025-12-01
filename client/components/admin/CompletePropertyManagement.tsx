@@ -1210,6 +1210,25 @@ function CompletePropertyManagement() {
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium mb-2">
+                  Price Type *
+                </label>
+                <Select
+                  value={formData.priceType}
+                  onValueChange={(value: any) =>
+                    setFormData({ ...formData, priceType: value })
+                  }
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="sale">For Sale</SelectItem>
+                    <SelectItem value="rent">For Rent</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-2">
                   Property Type
                 </label>
                 <Select
@@ -1228,29 +1247,30 @@ function CompletePropertyManagement() {
                   </SelectContent>
                 </Select>
               </div>
-              <div>
-                <label className="block text-sm font-medium mb-2">
-                  Sub Category
-                </label>
-                <Select
-                  value={formData.subCategory}
-                  onValueChange={(value) =>
-                    setFormData({ ...formData, subCategory: value })
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="1bhk">1 BHK</SelectItem>
-                    <SelectItem value="2bhk">2 BHK</SelectItem>
-                    <SelectItem value="3bhk">3 BHK</SelectItem>
-                    <SelectItem value="4bhk">4 BHK</SelectItem>
-                    <SelectItem value="villa">Villa</SelectItem>
-                    <SelectItem value="plot">Plot</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-2">
+                Sub Category
+              </label>
+              <Select
+                value={formData.subCategory}
+                onValueChange={(value) =>
+                  setFormData({ ...formData, subCategory: value })
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="1bhk">1 BHK</SelectItem>
+                  <SelectItem value="2bhk">2 BHK</SelectItem>
+                  <SelectItem value="3bhk">3 BHK</SelectItem>
+                  <SelectItem value="4bhk">4 BHK</SelectItem>
+                  <SelectItem value="villa">Villa</SelectItem>
+                  <SelectItem value="plot">Plot</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
 
             <div>
