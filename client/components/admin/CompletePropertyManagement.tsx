@@ -1334,31 +1334,315 @@ function CompletePropertyManagement() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2">Location</label>
+              <label className="block text-sm font-medium mb-2">
+                Rohtak Area
+              </label>
+              <Input
+                placeholder="Area in Rohtak"
+                value={formData.location.area}
+                onChange={(e) =>
+                  setFormData({
+                    ...formData,
+                    location: { ...formData.location, area: e.target.value },
+                  })
+                }
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-2">
+                Complete Address
+              </label>
+              <Textarea
+                placeholder="House/Plot number, Street, Area, Rohtak, Haryana"
+                value={formData.location.address}
+                onChange={(e) =>
+                  setFormData({
+                    ...formData,
+                    location: {
+                      ...formData.location,
+                      address: e.target.value,
+                    },
+                  })
+                }
+                rows={2}
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-2">
+                Nearby Landmark
+              </label>
+              <Input
+                placeholder="e.g., Near Railway Station, Near Mall"
+                value={formData.location.landmark}
+                onChange={(e) =>
+                  setFormData({
+                    ...formData,
+                    location: {
+                      ...formData.location,
+                      landmark: e.target.value,
+                    },
+                  })
+                }
+              />
+            </div>
+
+            <div className="border-t pt-4 mt-4">
+              <h3 className="font-semibold text-gray-900 mb-4">Specifications</h3>
               <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium mb-2">
+                    Bedrooms
+                  </label>
+                  <Select
+                    value={formData.specifications.bedrooms}
+                    onValueChange={(value) =>
+                      setFormData({
+                        ...formData,
+                        specifications: {
+                          ...formData.specifications,
+                          bedrooms: value,
+                        },
+                      })
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="1">1</SelectItem>
+                      <SelectItem value="2">2</SelectItem>
+                      <SelectItem value="3">3</SelectItem>
+                      <SelectItem value="4">4</SelectItem>
+                      <SelectItem value="5+">5+</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-2">
+                    Bathrooms
+                  </label>
+                  <Select
+                    value={formData.specifications.bathrooms}
+                    onValueChange={(value) =>
+                      setFormData({
+                        ...formData,
+                        specifications: {
+                          ...formData.specifications,
+                          bathrooms: value,
+                        },
+                      })
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="1">1</SelectItem>
+                      <SelectItem value="2">2</SelectItem>
+                      <SelectItem value="3">3</SelectItem>
+                      <SelectItem value="4">4</SelectItem>
+                      <SelectItem value="5+">5+</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="mt-4">
+                <label className="block text-sm font-medium mb-2">
+                  Total Area (sq ft) *
+                </label>
                 <Input
-                  placeholder="Area in Rohtak"
-                  value={formData.location.area}
+                  type="number"
+                  value={formData.specifications.area}
                   onChange={(e) =>
                     setFormData({
                       ...formData,
-                      location: { ...formData.location, area: e.target.value },
-                    })
-                  }
-                />
-                <Input
-                  placeholder="Full Address"
-                  value={formData.location.address}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      location: {
-                        ...formData.location,
-                        address: e.target.value,
+                      specifications: {
+                        ...formData.specifications,
+                        area: e.target.value,
                       },
                     })
                   }
+                  placeholder="e.g., 1200"
                 />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4 mt-4">
+                <div>
+                  <label className="block text-sm font-medium mb-2">
+                    Facing
+                  </label>
+                  <Select
+                    value={formData.specifications.facing}
+                    onValueChange={(value) =>
+                      setFormData({
+                        ...formData,
+                        specifications: {
+                          ...formData.specifications,
+                          facing: value,
+                        },
+                      })
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="north">North</SelectItem>
+                      <SelectItem value="south">South</SelectItem>
+                      <SelectItem value="east">East</SelectItem>
+                      <SelectItem value="west">West</SelectItem>
+                      <SelectItem value="north-east">North-East</SelectItem>
+                      <SelectItem value="north-west">North-West</SelectItem>
+                      <SelectItem value="south-east">South-East</SelectItem>
+                      <SelectItem value="south-west">South-West</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-2">
+                    Furnished
+                  </label>
+                  <Select
+                    value={formData.specifications.furnished}
+                    onValueChange={(value: any) =>
+                      setFormData({
+                        ...formData,
+                        specifications: {
+                          ...formData.specifications,
+                          furnished: value,
+                        },
+                      })
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="furnished">Furnished</SelectItem>
+                      <SelectItem value="semi-furnished">
+                        Semi-Furnished
+                      </SelectItem>
+                      <SelectItem value="unfurnished">Unfurnished</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-4 mt-4">
+                <div>
+                  <label className="block text-sm font-medium mb-2">
+                    Floor
+                  </label>
+                  <Input
+                    value={formData.specifications.floor}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        specifications: {
+                          ...formData.specifications,
+                          floor: e.target.value,
+                        },
+                      })
+                    }
+                    placeholder="e.g., 2"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-2">
+                    Total Floors
+                  </label>
+                  <Input
+                    value={formData.specifications.totalFloors}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        specifications: {
+                          ...formData.specifications,
+                          totalFloors: e.target.value,
+                        },
+                      })
+                    }
+                    placeholder="e.g., 5"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-2">
+                    Parking
+                  </label>
+                  <Select
+                    value={formData.specifications.parking}
+                    onValueChange={(value) =>
+                      setFormData({
+                        ...formData,
+                        specifications: {
+                          ...formData.specifications,
+                          parking: value,
+                        },
+                      })
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="yes">Available</SelectItem>
+                      <SelectItem value="no">Not Available</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="mt-4">
+                <label className="block text-sm font-medium mb-3">
+                  Amenities
+                </label>
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                  {[
+                    "Parking",
+                    "Lift/Elevator",
+                    "Security",
+                    "Power Backup",
+                    "Garden",
+                    "Swimming Pool",
+                    "Gym",
+                    "Club House",
+                    "Children's Play Area",
+                    "24x7 Water Supply",
+                    "Air Conditioning",
+                    "Internet/WiFi Ready",
+                    "Intercom",
+                    "Rain Water Harvesting",
+                    "Waste Management",
+                  ].map((amenity) => (
+                    <label
+                      key={amenity}
+                      className="flex items-center space-x-2 cursor-pointer"
+                    >
+                      <Checkbox
+                        checked={formData.amenities.includes(amenity)}
+                        onCheckedChange={(checked) => {
+                          if (checked) {
+                            setFormData({
+                              ...formData,
+                              amenities: [...formData.amenities, amenity],
+                            });
+                          } else {
+                            setFormData({
+                              ...formData,
+                              amenities: formData.amenities.filter(
+                                (a) => a !== amenity
+                              ),
+                            });
+                          }
+                        }}
+                      />
+                      <span className="text-sm text-gray-700">{amenity}</span>
+                    </label>
+                  ))}
+                </div>
               </div>
             </div>
 
