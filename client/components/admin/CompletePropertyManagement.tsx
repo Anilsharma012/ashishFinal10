@@ -6,22 +6,16 @@ import {
   Trash2,
   Eye,
   Search,
-  Filter,
   MapPin,
   Plus,
   Star,
-  StarOff,
   X,
-  Camera,
-  Upload,
-  Save,
   Phone,
   Mail,
-  Calendar,
   Check,
   AlertCircle,
   Crown,
-  Zap,
+  Calendar,
 } from "lucide-react";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -49,7 +43,6 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "../ui/dialog";
 import { Textarea } from "../ui/textarea";
 import { withAdminErrorBoundary } from "./AdminErrorBoundary";
@@ -86,17 +79,6 @@ interface Property {
   updatedAt: string;
   ownerId: string;
   ownerName: string;
-  // optional extra data coming from user form
-  amenities?: string[];
-  specifications?: {
-    bedrooms?: number;
-    bathrooms?: number;
-    area?: string;
-    floor?: string;
-    totalFloors?: string;
-    parking?: boolean;
-    furnished?: "furnished" | "semi-furnished" | "unfurnished" | string;
-  };
 }
 
 function CompletePropertyManagement() {
@@ -125,7 +107,6 @@ function CompletePropertyManagement() {
   const [selectedImages, setSelectedImages] = useState<File[]>([]);
 
   const [selectedProperties, setSelectedProperties] = useState<string[]>([]);
-  const [showBulkActions, setShowBulkActions] = useState(false);
   const [bulkActionType, setBulkActionType] = useState<string>("");
   const [showRejectionDialog, setShowRejectionDialog] = useState(false);
   const [rejectionPropertyId, setRejectionPropertyId] = useState<string | null>(
@@ -203,11 +184,6 @@ function CompletePropertyManagement() {
       const { api } = await import("../../lib/api");
       const response = await api.get(`admin/properties?${params}`, token);
       if (response.data.success) {
-        console.log("📊 Properties fetched:", response.data.data.properties);
-        console.log(
-          "📊 First property structure:",
-          response.data.data.properties[0],
-        );
         setProperties(response.data.data.properties);
         setPagination(response.data.data.pagination);
       } else {
@@ -232,17 +208,14 @@ function CompletePropertyManagement() {
       Object.keys(formData).forEach((key) => {
         const value = (formData as any)[key];
 
-        if (value === undefined || value === null) {
-          return;
-        }
+        if (value === undefined || value === null) return;
 
         if (
           key === "location" ||
           key === "contactInfo" ||
-          key === "specifications"
+          key === "specifications" ||
+          key === "amenities"
         ) {
-          formDataObj.append(key, JSON.stringify(value));
-        } else if (key === "amenities") {
           formDataObj.append(key, JSON.stringify(value));
         } else {
           formDataObj.append(key, String(value));
@@ -252,7 +225,7 @@ function CompletePropertyManagement() {
       if (selectedImages && Array.isArray(selectedImages)) {
         selectedImages.forEach((image) => {
           if (image) {
-            formDataObj.append(`images`, image);
+            formDataObj.append("images", image);
           }
         });
       }
@@ -296,17 +269,14 @@ function CompletePropertyManagement() {
       Object.keys(formData).forEach((key) => {
         const value = (formData as any)[key];
 
-        if (value === undefined || value === null) {
-          return;
-        }
+        if (value === undefined || value === null) return;
 
         if (
           key === "location" ||
           key === "contactInfo" ||
-          key === "specifications"
+          key === "specifications" ||
+          key === "amenities"
         ) {
-          formDataObj.append(key, JSON.stringify(value));
-        } else if (key === "amenities") {
           formDataObj.append(key, JSON.stringify(value));
         } else {
           formDataObj.append(key, String(value));
@@ -316,7 +286,7 @@ function CompletePropertyManagement() {
       if (selectedImages && Array.isArray(selectedImages)) {
         selectedImages.forEach((image) => {
           if (image) {
-            formDataObj.append(`images`, image);
+            formDataObj.append("images", image);
           }
         });
       }
@@ -404,7 +374,6 @@ function CompletePropertyManagement() {
         properties.filter((p) => !selectedProperties.includes(p._id)),
       );
       setSelectedProperties([]);
-      setShowBulkActions(false);
     } catch (error: any) {
       console.error("Error bulk deleting properties:", error);
       setError(error.message || "Failed to delete properties");
@@ -430,7 +399,6 @@ function CompletePropertyManagement() {
 
       fetchProperties();
       setSelectedProperties([]);
-      setShowBulkActions(false);
       setBulkActionType("");
     } catch (error: any) {
       console.error("Error bulk updating status:", error);
@@ -457,7 +425,6 @@ function CompletePropertyManagement() {
 
       fetchProperties();
       setSelectedProperties([]);
-      setShowBulkActions(false);
       setBulkActionType("");
     } catch (error: any) {
       console.error("Error bulk updating approval:", error);
@@ -505,7 +472,8 @@ function CompletePropertyManagement() {
     }
 
     const property = properties.find(
-      (p: any) => p._id === propertyId || (p as any).id === propertyId,
+      // @ts-ignore - some payloads may have plain id
+      (p) => p._id === propertyId || (p as any).id === propertyId,
     );
     if (!property) {
       console.error("❌ Property not found in local state:", propertyId);
@@ -513,33 +481,17 @@ function CompletePropertyManagement() {
       return;
     }
 
-    console.log(
-      `🔁 Updating approval status for property: ${propertyId} -> ${status}`,
-    );
-    console.log(
-      `🔍 Property object:`,
-      properties.find((p) => p._id === propertyId),
-    );
-    console.log(
-      `🔗 API endpoint will be: admin/properties/${propertyId}/approval`,
-    );
-
     try {
       const { api } = await import("../../lib/api");
-      console.log(
-        `📤 Sending PUT request to: admin/properties/${propertyId}/approval`,
-      );
       const requestBody: any = { approvalStatus: status };
       if (status === "rejected" && reason) {
         requestBody.rejectionReason = reason;
       }
-      const response = await api.put(
+      await api.put(
         `admin/properties/${propertyId}/approval`,
         requestBody,
         token,
       );
-
-      console.log(`✅ Approval status updated successfully`);
 
       setProperties((prevProperties) =>
         prevProperties.map((prop) =>
@@ -548,7 +500,6 @@ function CompletePropertyManagement() {
       );
 
       setError("");
-
       fetchProperties();
     } catch (error: any) {
       console.error("Error updating approval status:", error);
@@ -605,15 +556,15 @@ function CompletePropertyManagement() {
       subCategory: property.subCategory,
       location: property.location,
       contactInfo: property.contactInfo,
-      amenities: property.amenities || [],
+      amenities: [],
       specifications: {
-        bedrooms: property.specifications?.bedrooms ?? 1,
-        bathrooms: property.specifications?.bathrooms ?? 1,
-        area: property.specifications?.area || "",
-        floor: property.specifications?.floor || "",
-        totalFloors: property.specifications?.totalFloors || "",
-        parking: property.specifications?.parking ?? false,
-        furnished: property.specifications?.furnished || "unfurnished",
+        bedrooms: 1,
+        bathrooms: 1,
+        area: "",
+        floor: "",
+        totalFloors: "",
+        parking: false,
+        furnished: "unfurnished",
       },
       featured: property.featured,
       premium: property.premium,
@@ -658,6 +609,17 @@ function CompletePropertyManagement() {
     pending: properties.filter((p) => p.approvalStatus === "pending").length,
     featured: properties.filter((p) => p.featured).length,
     premium: properties.filter((p) => p.premium).length,
+  };
+
+  const formatDate = (dateString?: string) => {
+    if (!dateString) return "-";
+    const d = new Date(dateString);
+    if (Number.isNaN(d.getTime())) return "-";
+    return d.toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    });
   };
 
   if (loading) {
@@ -737,12 +699,8 @@ function CompletePropertyManagement() {
             onClick={async () => {
               try {
                 if (properties.length > 0) {
-                  const testPropertyId = properties[0]._id || (properties[0] as any).id;
-                  console.log(
-                    "🧪 Testing approval with property ID:",
-                    testPropertyId,
-                  );
-
+                  // @ts-ignore
+                  const testPropertyId = properties[0]._id || properties[0].id;
                   const response = await fetch(
                     `/api/test-property-approval/${testPropertyId}`,
                     {
@@ -752,7 +710,6 @@ function CompletePropertyManagement() {
                     },
                   );
                   const data = await response.json();
-                  console.log("🧪 Test response:", data);
                   alert(`Test result: ${JSON.stringify(data)}`);
                 } else {
                   alert("No properties available for testing");
@@ -841,7 +798,7 @@ function CompletePropertyManagement() {
       </div>
 
       {/* Filters */}
-      <div className="flex space-x-4">
+      <div className="flex flex-wrap gap-4">
         <Input
           placeholder="Search properties..."
           value={searchTerm}
@@ -891,8 +848,8 @@ function CompletePropertyManagement() {
       {selectedProperties.length > 0 && (
         <Card className="mb-4 bg-blue-50 border-blue-200">
           <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-4">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex flex-wrap items-center gap-4">
                 <span className="font-medium text-blue-900">
                   {selectedProperties.length}{" "}
                   {selectedProperties.length === 1 ? "property" : "properties"}{" "}
@@ -948,7 +905,10 @@ function CompletePropertyManagement() {
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => setSelectedProperties([])}
+                onClick={() => {
+                  setSelectedProperties([]);
+                  setBulkActionType("");
+                }}
               >
                 Clear Selection
               </Button>
@@ -976,213 +936,220 @@ function CompletePropertyManagement() {
                 <TableHead>Owner</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Promotion</TableHead>
+                {/* NEW COLUMN */}
+                <TableHead>Created / Updated</TableHead>
                 <TableHead>Views/Inquiries</TableHead>
                 <TableHead>Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {properties.map((property) => {
-                console.log(`🔍 Rendering property:`, {
-                  id: property._id,
-                  title: property.title,
-                  approvalStatus: property.approvalStatus,
-                });
-                return (
-                  <TableRow key={property._id}>
-                    <TableCell>
-                      <Checkbox
-                        checked={selectedProperties.includes(property._id)}
-                        onCheckedChange={(checked) =>
-                          handleSelectProperty(
-                            property._id,
-                            checked as boolean,
-                          )
-                        }
-                      />
-                    </TableCell>
-                    <TableCell className="font-medium">
-                      <div className="flex items-start space-x-3">
-                        {property.images && property.images.length > 0 && (
-                          <img
-                            src={property.images[0]}
-                            alt={property.title || "Property"}
-                            className="w-16 h-16 object-cover rounded-lg"
-                          />
-                        )}
-                        <div>
-                          <p className="font-semibold">
-                            {property.title || "Untitled Property"}
-                          </p>
-                          <p className="text-sm text-gray-500">
-                            {property.propertyType || "Unknown Type"} •{" "}
-                            {property.subCategory || "Unknown Category"}
-                          </p>
-                          <p className="text-sm text-gray-500 flex items-center">
-                            <MapPin className="h-3 w-3 mr-1" />
-                            {property.location?.area
-                              ? `${property.location.area}, `
-                              : ""}
-                            {property.location?.city || "Unknown Location"}
-                          </p>
-                          <p className="text-lg font-bold text-[#C70000]">
-                            ₹
-                            {Number(property.price || 0).toLocaleString(
-                              "en-IN",
-                            )}
-                            {property.priceType === "rent" && "/month"}
-                          </p>
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell>
+              {properties.map((property) => (
+                // @ts-ignore some responses might have id instead of _id
+                <TableRow key={property._id || property.id}>
+                  <TableCell>
+                    <Checkbox
+                      checked={selectedProperties.includes(property._id)}
+                      onCheckedChange={(checked) =>
+                        handleSelectProperty(property._id, checked as boolean)
+                      }
+                    />
+                  </TableCell>
+                  <TableCell className="font-medium">
+                    <div className="flex items-start space-x-3">
+                      {property.images && property.images.length > 0 && (
+                        <img
+                          src={property.images[0]}
+                          alt={property.title || "Property"}
+                          className="w-16 h-16 object-cover rounded-lg"
+                        />
+                      )}
                       <div>
-                        <p className="font-medium">
-                          {property.ownerName ||
-                            property.contactInfo?.name ||
-                            "Unknown Owner"}
+                        <p className="font-semibold">
+                          {property.title || "Untitled Property"}
+                        </p>
+                        <p className="text-sm text-gray-500">
+                          {property.propertyType || "Unknown Type"} •{" "}
+                          {property.subCategory || "Unknown Category"}
                         </p>
                         <p className="text-sm text-gray-500 flex items-center">
-                          <Phone className="h-3 w-3 mr-1" />
-                          {property.contactInfo?.phone || "No phone"}
+                          <MapPin className="h-3 w-3 mr-1" />
+                          {property.location?.area
+                            ? `${property.location.area}, `
+                            : ""}
+                          {property.location?.city || "Unknown Location"}
                         </p>
-                        {property.contactInfo?.whatsappNumber && (
-                          <p className="text-sm text-gray-500">
-                            WhatsApp: {property.contactInfo.whatsappNumber}
-                          </p>
-                        )}
+                        <p className="text-lg font-bold text-[#C70000]">
+                          ₹{(property.price || 0).toLocaleString("en-IN")}
+                          {property.priceType === "rent" && "/month"}
+                        </p>
                       </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="space-y-1">
-                        {getStatusBadge(property.status)}
-                        {getStatusBadge(property.approvalStatus)}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="space-y-2">
-                        <div className="flex items-center space-x-2">
-                          <Switch
-                            checked={property.featured}
-                            onCheckedChange={(checked) =>
-                              togglePropertyPromotion(
-                                property._id,
-                                "featured",
-                                checked as boolean,
-                              )
-                            }
-                          />
-                          <span className="text-sm">Featured</span>
-                          {property.featured && (
-                            <Star className="h-4 w-4 text-orange-500" />
-                          )}
-                        </div>
-                        <div className="flex items-center space-x-2">
-                          <Switch
-                            checked={property.premium}
-                            onCheckedChange={(checked) =>
-                              togglePropertyPromotion(
-                                property._id,
-                                "premium",
-                                checked as boolean,
-                              )
-                            }
-                          />
-                          <span className="text-sm">Premium</span>
-                          {property.premium && (
-                            <Crown className="h-4 w-4 text-purple-500" />
-                          )}
-                        </div>
-                        <Badge
-                          variant={
-                            property.promotionType === "paid"
-                              ? "default"
-                              : "secondary"
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div>
+                      <p className="font-medium">
+                        {property.ownerName ||
+                          property.contactInfo?.name ||
+                          "Unknown Owner"}
+                      </p>
+                      <p className="text-sm text-gray-500 flex items-center">
+                        <Phone className="h-3 w-3 mr-1" />
+                        {property.contactInfo?.phone || "No phone"}
+                      </p>
+                      {property.contactInfo?.whatsappNumber && (
+                        <p className="text-sm text-gray-500">
+                          WhatsApp: {property.contactInfo.whatsappNumber}
+                        </p>
+                      )}
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="space-y-1">
+                      {getStatusBadge(property.status)}
+                      {getStatusBadge(property.approvalStatus)}
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="space-y-2">
+                      <div className="flex items-center space-x-2">
+                        <Switch
+                          checked={property.featured}
+                          onCheckedChange={(checked) =>
+                            togglePropertyPromotion(
+                              property._id,
+                              "featured",
+                              checked,
+                            )
                           }
-                        >
-                          {property.promotionType === "paid"
-                            ? "Paid"
-                            : "Free"}
-                        </Badge>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="space-y-1">
-                        <div className="flex items-center space-x-1">
-                          <Eye className="h-3 w-3 text-gray-400" />
-                          <span className="text-sm">
-                            {property.views || 0} views
-                          </span>
-                        </div>
-                        <div className="flex items-center space-x-1">
-                          <Phone className="h-3 w-3 text-gray-400" />
-                          <span className="text-sm">
-                            {property.inquiries || 0} inquiries
-                          </span>
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex space-x-1">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => {
-                            setSelectedProperty(property);
-                            setShowViewDialog(true);
-                          }}
-                        >
-                          <Eye className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => {
-                            setSelectedProperty(property);
-                            populateForm(property);
-                            setShowEditDialog(true);
-                          }}
-                        >
-                          <Edit className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => handleDelete(property._id)}
-                          className="text-red-600 hover:text-red-700"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                        {property.approvalStatus === "pending" && (
-                          <>
-                            <Button
-                              size="sm"
-                              className="bg-green-600 hover:bg-green-700"
-                              onClick={() =>
-                                updateApprovalStatus(
-                                  property._id,
-                                  "approved",
-                                )
-                              }
-                            >
-                              <Check className="h-4 w-4" />
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="destructive"
-                              onClick={() => {
-                                setRejectionPropertyId(property._id);
-                                setShowRejectionDialog(true);
-                              }}
-                            >
-                              <X className="h-4 w-4" />
-                            </Button>
-                          </>
+                        />
+                        <span className="text-sm">Featured</span>
+                        {property.featured && (
+                          <Star className="h-4 w-4 text-orange-500" />
                         )}
                       </div>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
+                      <div className="flex items-center space-x-2">
+                        <Switch
+                          checked={property.premium}
+                          onCheckedChange={(checked) =>
+                            togglePropertyPromotion(
+                              property._id,
+                              "premium",
+                              checked,
+                            )
+                          }
+                        />
+                        <span className="text-sm">Premium</span>
+                        {property.premium && (
+                          <Crown className="h-4 w-4 text-purple-500" />
+                        )}
+                      </div>
+                      <Badge
+                        variant={
+                          property.promotionType === "paid"
+                            ? "default"
+                            : "secondary"
+                        }
+                      >
+                        {property.promotionType === "paid" ? "Paid" : "Free"}
+                      </Badge>
+                    </div>
+                  </TableCell>
+
+                  {/* NEW DATE CELL */}
+                  <TableCell>
+                    <div className="text-sm text-gray-700 space-y-1">
+                      <div className="flex items-center space-x-1">
+                        <Calendar className="h-3 w-3 text-gray-400" />
+                        <span>Created: {formatDate(property.createdAt)}</span>
+                      </div>
+                      <div className="flex items-center space-x-1">
+                        <Calendar className="h-3 w-3 text-gray-400" />
+                        <span>Updated: {formatDate(property.updatedAt)}</span>
+                      </div>
+                    </div>
+                  </TableCell>
+
+                  <TableCell>
+                    <div className="space-y-1">
+                      <div className="flex items-center space-x-1">
+                        <Eye className="h-3 w-3 text-gray-400" />
+                        <span className="text-sm">
+                          {property.views || 0} views
+                        </span>
+                      </div>
+                      <div className="flex items-center space-x-1">
+                        <Phone className="h-3 w-3 text-gray-400" />
+                        <span className="text-sm">
+                          {property.inquiries || 0} inquiries
+                        </span>
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex space-x-1">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          setSelectedProperty(property);
+                          setShowViewDialog(true);
+                        }}
+                      >
+                        <Eye className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          setSelectedProperty(property);
+                          populateForm(property);
+                          setShowEditDialog(true);
+                        }}
+                      >
+                        <Edit className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleDelete(property._id)}
+                        className="text-red-600 hover:text-red-700"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                      {property.approvalStatus === "pending" && (
+                        <>
+                          <Button
+                            size="sm"
+                            className="bg-green-600 hover:bg-green-700"
+                            onClick={() =>
+                              updateApprovalStatus(
+                                // @ts-ignore
+                                property._id || property.id,
+                                "approved",
+                              )
+                            }
+                          >
+                            <Check className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            onClick={() => {
+                              // @ts-ignore
+                              setRejectionPropertyId(
+                                property._id || property.id,
+                              );
+                              setShowRejectionDialog(true);
+                            }}
+                          >
+                            <X className="h-4 w-4" />
+                          </Button>
+                        </>
+                      )}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
             </TableBody>
           </Table>
         </CardContent>
@@ -1397,7 +1364,7 @@ function CompletePropertyManagement() {
                 <Switch
                   checked={formData.featured}
                   onCheckedChange={(checked) =>
-                    setFormData({ ...formData, featured: checked as boolean })
+                    setFormData({ ...formData, featured: checked })
                   }
                 />
                 <span className="text-sm">Featured</span>
@@ -1406,7 +1373,7 @@ function CompletePropertyManagement() {
                 <Switch
                   checked={formData.premium}
                   onCheckedChange={(checked) =>
-                    setFormData({ ...formData, premium: checked as boolean })
+                    setFormData({ ...formData, premium: checked })
                   }
                 />
                 <span className="text-sm">Premium</span>
@@ -1446,7 +1413,7 @@ function CompletePropertyManagement() {
                   </>
                 ) : (
                   <>
-                    <Save className="h-4 w-4 mr-2" />
+                    <Check className="h-4 w-4 mr-2" />
                     Create Property
                   </>
                 )}
@@ -1510,7 +1477,7 @@ function CompletePropertyManagement() {
                   </>
                 ) : (
                   <>
-                    <Save className="h-4 w-4 mr-2" />
+                    <Check className="h-4 w-4 mr-2" />
                     Update Property
                   </>
                 )}
@@ -1528,280 +1495,61 @@ function CompletePropertyManagement() {
           </DialogHeader>
           {selectedProperty && (
             <div className="space-y-6">
-              {/* Top summary */}
-              <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
-                <div className="space-y-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    {selectedProperty.propertyType && (
-                      <Badge variant="outline" className="text-xs">
-                        {selectedProperty.propertyType}
-                      </Badge>
-                    )}
-                    {selectedProperty.subCategory && (
-                      <Badge variant="outline" className="text-xs">
-                        {selectedProperty.subCategory}
-                      </Badge>
-                    )}
-                    {getStatusBadge(selectedProperty.status)}
-                    {getStatusBadge(selectedProperty.approvalStatus)}
-                  </div>
-                  <h4 className="text-lg md:text-xl font-semibold">
-                    {selectedProperty.title}
-                  </h4>
-                  {selectedProperty.description && (
-                    <p className="text-sm text-gray-600 whitespace-pre-line">
-                      {selectedProperty.description}
-                    </p>
-                  )}
-                </div>
-                <div className="text-right space-y-2">
-                  <p className="text-2xl md:text-3xl font-bold text-[#C70000]">
-                    ₹
-                    {Number(
-                      selectedProperty.price || 0,
-                    ).toLocaleString("en-IN")}
-                    {selectedProperty.priceType === "rent" && " /month"}
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <h4 className="font-semibold">{selectedProperty.title}</h4>
+                  <p className="text-sm text-gray-500">
+                    {selectedProperty.description}
                   </p>
-                  <div className="flex flex-wrap justify-end gap-2">
-                    <Badge variant="outline" className="text-xs">
-                      {selectedProperty.priceType === "rent"
-                        ? "For Rent"
-                        : "For Sale"}
-                    </Badge>
-                    {selectedProperty.featured && (
-                      <Badge className="bg-orange-100 text-orange-800 flex items-center gap-1 text-xs">
-                        <Star className="h-3 w-3" />
-                        Featured
-                      </Badge>
-                    )}
-                    {selectedProperty.premium && (
-                      <Badge className="bg-purple-100 text-purple-800 flex items-center gap-1 text-xs">
-                        <Crown className="h-3 w-3" />
-                        Premium
-                      </Badge>
-                    )}
-                    <Badge
-                      variant="secondary"
-                      className="flex items-center gap-1 text-xs"
-                    >
-                      <Zap className="h-3 w-3" />
-                      {selectedProperty.promotionType === "paid"
-                        ? "Paid promotion"
-                        : "Free promotion"}
-                    </Badge>
-                  </div>
+                </div>
+                <div>
+                  <p className="text-2xl font-bold text-[#C70000]">
+                    ₹{selectedProperty.price.toLocaleString("en-IN")}
+                    {selectedProperty.priceType === "rent" && "/month"}
+                  </p>
+                  <p className="text-sm text-gray-500 mt-1">
+                    Created: {formatDate(selectedProperty.createdAt)}
+                    <br />
+                    Updated: {formatDate(selectedProperty.updatedAt)}
+                  </p>
                 </div>
               </div>
 
-              {/* Images */}
-              <div className="border rounded-lg p-3 bg-gray-50">
-                <h5 className="font-semibold mb-2">Images</h5>
-                {selectedProperty.images &&
-                selectedProperty.images.length > 0 ? (
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
-                    {selectedProperty.images.slice(0, 6).map((image, index) => (
-                      <img
-                        key={index}
-                        src={image}
-                        alt={`Property ${index + 1}`}
-                        className="w-full h-32 object-cover rounded-lg"
-                      />
-                    ))}
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
-                    {Array.from({ length: 6 }).map((_, idx) => (
-                      <div
-                        key={idx}
-                        className="h-24 md:h-28 flex items-center justify-center rounded-md border border-dashed border-gray-300 text-gray-400 text-sm bg-white"
-                      >
-                        No image
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+              {selectedProperty.images.length > 0 && (
+                <div className="grid grid-cols-3 gap-2">
+                  {selectedProperty.images.slice(0, 6).map((image, index) => (
+                    <img
+                      key={index}
+                      src={image}
+                      alt={`Property ${index + 1}`}
+                      className="w-full h-32 object-cover rounded-lg"
+                    />
+                  ))}
+                </div>
+              )}
 
-              {/* Details grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* Left column: location + property info + specs + amenities */}
-                <div className="space-y-4">
-                  <div>
-                    <h5 className="font-semibold mb-2">Location</h5>
-                    <p className="flex items-start text-sm text-gray-700">
-                      <MapPin className="h-4 w-4 mr-1 mt-0.5" />
-                      <span>
-                        {selectedProperty.location?.area &&
-                          `${selectedProperty.location.area}, `}
-                        {selectedProperty.location?.address &&
-                          `${selectedProperty.location.address}, `}
-                        {selectedProperty.location?.city},{" "}
-                        {selectedProperty.location?.state}
-                      </span>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <h5 className="font-semibold mb-2">Contact Information</h5>
+                  <p>{selectedProperty.contactInfo.name}</p>
+                  <p className="flex items-center">
+                    <Phone className="h-4 w-4 mr-1" />
+                    {selectedProperty.contactInfo.phone}
+                  </p>
+                  {selectedProperty.contactInfo.whatsappNumber && (
+                    <p>
+                      WhatsApp: {selectedProperty.contactInfo.whatsappNumber}
                     </p>
-                  </div>
-
-                  <div>
-                    <h5 className="font-semibold mb-2">Property Details</h5>
-                    <div className="grid grid-cols-2 gap-2 text-sm text-gray-700">
-                      <p>
-                        <span className="font-medium">Type:</span>{" "}
-                        {selectedProperty.propertyType || "N/A"}
-                      </p>
-                      <p>
-                        <span className="font-medium">Category:</span>{" "}
-                        {selectedProperty.subCategory || "N/A"}
-                      </p>
-                      <p>
-                        <span className="font-medium">Status:</span>{" "}
-                        {selectedProperty.status}
-                      </p>
-                      <p>
-                        <span className="font-medium">Approval:</span>{" "}
-                        {selectedProperty.approvalStatus}
-                      </p>
-                      <p>
-                        <span className="font-medium">Promotion:</span>{" "}
-                        {selectedProperty.promotionType}
-                      </p>
-                    </div>
-                  </div>
-
-                  {selectedProperty.specifications && (
-                    <div>
-                      <h5 className="font-semibold mb-2">Specifications</h5>
-                      <div className="grid grid-cols-2 gap-2 text-sm text-gray-700">
-                        {typeof selectedProperty.specifications
-                          .bedrooms !== "undefined" && (
-                          <p>
-                            <span className="font-medium">Bedrooms:</span>{" "}
-                            {selectedProperty.specifications.bedrooms}
-                          </p>
-                        )}
-                        {typeof selectedProperty.specifications
-                          .bathrooms !== "undefined" && (
-                          <p>
-                            <span className="font-medium">Bathrooms:</span>{" "}
-                            {selectedProperty.specifications.bathrooms}
-                          </p>
-                        )}
-                        {selectedProperty.specifications.area && (
-                          <p>
-                            <span className="font-medium">Area:</span>{" "}
-                            {selectedProperty.specifications.area}
-                          </p>
-                        )}
-                        {selectedProperty.specifications.floor && (
-                          <p>
-                            <span className="font-medium">Floor:</span>{" "}
-                            {selectedProperty.specifications.floor}
-                          </p>
-                        )}
-                        {selectedProperty.specifications.totalFloors && (
-                          <p>
-                            <span className="font-medium">Total floors:</span>{" "}
-                            {selectedProperty.specifications.totalFloors}
-                          </p>
-                        )}
-                        <p>
-                          <span className="font-medium">Parking:</span>{" "}
-                          {selectedProperty.specifications.parking
-                            ? "Available"
-                            : "No parking"}
-                        </p>
-                        {selectedProperty.specifications.furnished && (
-                          <p>
-                            <span className="font-medium">Furnishing:</span>{" "}
-                            {selectedProperty.specifications.furnished}
-                          </p>
-                        )}
-                      </div>
-                    </div>
                   )}
-
-                  {selectedProperty.amenities &&
-                    selectedProperty.amenities.length > 0 && (
-                      <div>
-                        <h5 className="font-semibold mb-2">Amenities</h5>
-                        <div className="flex flex-wrap gap-2">
-                          {selectedProperty.amenities.map((a) => (
-                            <Badge
-                              key={a}
-                              variant="secondary"
-                              className="text-xs"
-                            >
-                              {a}
-                            </Badge>
-                          ))}
-                        </div>
-                      </div>
-                    )}
+                  <p className="flex items-center">
+                    <Mail className="h-4 w-4 mr-1" />
+                    {selectedProperty.contactInfo.email}
+                  </p>
                 </div>
-
-                {/* Right column: contact + owner + stats */}
-                <div className="space-y-4">
-                  <div>
-                    <h5 className="font-semibold mb-2">
-                      Contact Information
-                    </h5>
-                    <p className="text-sm text-gray-800">
-                      {selectedProperty.contactInfo.name}
-                    </p>
-                    <p className="flex items-center text-sm text-gray-700">
-                      <Phone className="h-4 w-4 mr-1" />
-                      {selectedProperty.contactInfo.phone}
-                    </p>
-                    {selectedProperty.contactInfo.whatsappNumber && (
-                      <p className="text-sm text-gray-700">
-                        WhatsApp:{" "}
-                        {selectedProperty.contactInfo.whatsappNumber}
-                      </p>
-                    )}
-                    <p className="flex items-center text-sm text-gray-700">
-                      <Mail className="h-4 w-4 mr-1" />
-                      {selectedProperty.contactInfo.email}
-                    </p>
-                  </div>
-
-                  <div>
-                    <h5 className="font-semibold mb-2">Owner Details</h5>
-                    <p className="text-sm text-gray-800">
-                      <span className="font-medium">Owner Name:</span>{" "}
-                      {selectedProperty.ownerName ||
-                        selectedProperty.contactInfo?.name ||
-                        "N/A"}
-                    </p>
-                    {selectedProperty.ownerId && (
-                      <p className="text-sm text-gray-600">
-                        <span className="font-medium">Owner ID:</span>{" "}
-                        {selectedProperty.ownerId}
-                      </p>
-                    )}
-                  </div>
-
-                  <div>
-                    <h5 className="font-semibold mb-2">Statistics</h5>
-                    <p className="text-sm text-gray-700">
-                      Views: {selectedProperty.views ?? 0}
-                    </p>
-                    <p className="text-sm text-gray-700">
-                      Inquiries: {selectedProperty.inquiries ?? 0}
-                    </p>
-                    <p className="text-sm text-gray-700">
-                      Created:{" "}
-                      {new Date(
-                        selectedProperty.createdAt,
-                      ).toLocaleString()}
-                    </p>
-                    <p className="text-sm text-gray-700">
-                      Last updated:{" "}
-                      {selectedProperty.updatedAt
-                        ? new Date(
-                            selectedProperty.updatedAt,
-                          ).toLocaleString()
-                        : "-"}
-                    </p>
-                  </div>
+                <div>
+                  <h5 className="font-semibold mb-2">Statistics</h5>
+                  <p>Views: {selectedProperty.views}</p>
+                  <p>Inquiries: {selectedProperty.inquiries}</p>
                 </div>
               </div>
             </div>
