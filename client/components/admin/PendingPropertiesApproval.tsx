@@ -59,7 +59,7 @@ const PendingPropertiesApproval = () => {
 
   const fetchPendingProperties = async () => {
     try {
-      const token = localStorage.getItem("token");
+      const token = localStorage.getItem("adminToken");
       if (!token) {
         setError("Authentication required");
         setLoading(false);
